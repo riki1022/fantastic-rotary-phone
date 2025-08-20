@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カジノチップ管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-form {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .login-form h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #27ae60, #229954);
+        }
+
+        .admin-container {
+            display: none;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .admin-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .admin-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .date-range-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .date-input {
+            padding: 8px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .control-group input, .control-group select {
+            padding: 8px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .orders-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .orders-header {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .orders-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            color: #333;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .chip-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .chip-100 { background: #e74c3c; }
+        .chip-50 { background: #f39c12; }
+        .chip-10 { background: #27ae60; }
+
+        .grouped-orders {
+            margin-bottom: 30px;
+        }
+
+        .customer-group {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .customer-header {
+            background: #f8f9fa;
+            padding: 15px;
+            font-weight: bold;
+            color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .admin-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .control-group {
+                justify-content: space-between;
+            }
+            
+            .orders-header {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            
+            .table {
+                font-size: 14px;
+            }
+            
+            .table th, .table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ログイン画面 -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-form">
+            <h1>🎰 管理者ログイン</h1>
+            <div class="input-group">
+                <label class="input-label">管理者ID</label>
+                <input type="text" id="loginUserId" class="input-field" placeholder="管理者IDを入力してください">
+            </div>
+            <div class="input-group">
+                <label class="input-label">パスワード</label>
+                <input type="password" id="loginPassword" class="input-field" placeholder="パスワードを入力してください">
+            </div>
+            <button class="btn" onclick="login()">ログイン</button>
+            <div class="error-message" id="loginError" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- 管理画面 -->
+    <div class="admin-container" id="adminContainer">
+        <div class="admin-header">
+            <h1>🎰 カジノチップ管理システム</h1>
+            <p>注文の管理・履歴確認</p>
+            
+            <div class="admin-controls">
+                <div class="control-group">
+                    <label>表示モード:</label>
+                    <select id="viewMode" onchange="updateDisplay()">
+                        <option value="all">全履歴</option>
+                        <option value="grouped">顧客別</option>
+                        <option value="today">本日のみ</option>
+                        <option value="dateRange">期間指定</option>
+                    </select>
+                </div>
+                
+                <div class="date-range-container" id="dateRangeContainer" style="display: none;">
+                    <label>期間:</label>
+                    <input type="date" id="startDate" class="date-input" onchange="updateDisplay()">
+                    <span>～</span>
+                    <input type="date" id="endDate" class="date-input" onchange="updateDisplay()">
+                </div>
+                
+                <div class="control-group">
+                    <label>並び順:</label>
+                    <select id="sortOrder" onchange="updateDisplay()">
+                        <option value="newest">新しい順</option>
+                        <option value="oldest">古い順</option>
+                        <option value="name">名前順</option>
+                        <option value="amount">金額順</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-success" onclick="exportCSV()">CSV出力</button>
+                <button class="btn" onclick="showAdminManagement()">管理者管理</button>
+                <button class="btn btn-danger" onclick="logout()">ログアウト</button>
+            </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalOrders">0</div>
+                <div class="stat-label">総注文数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalAmount">¥0</div>
+                <div class="stat-label">総売上</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalCustomers">0</div>
+                <div class="stat-label">顧客数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="periodAmount">¥0</div>
+                <div class="stat-label">期間売上</div>
+            </div>
+        </div>
+
+        <div class="orders-container">
+            <div class="orders-header">
+                <h2>注文履歴</h2>
+                <div>
+                    <span>自動更新: </span>
+                    <button class="btn" onclick="toggleAutoRefresh()" id="autoRefreshBtn">開始</button>
+                </div>
+            </div>
+            
+            <div id="ordersContent">
+                <div class="no-data">データがありません</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理者管理モーダル -->
+    <div class="login-container" id="adminManagementContainer" style="display: none;">
+        <div class="login-form" style="max-width: 500px;">
+            <h1>管理者管理</h1>
+            
+            <!-- 管理者一覧 -->
+            <div style="margin-bottom: 30px;">
+                <h3>登録済み管理者</h3>
+                <div id="adminList" style="margin: 15px 0;"></div>
+            </div>
+            
+            <!-- 新規管理者追加 -->
+            <div style="margin-bottom: 20px;">
+                <h3>新規管理者追加</h3>
+                <div class="input-group">
+                    <label class="input-label">管理者ID</label>
+                    <input type="text" id="newAdminId" class="input-field" placeholder="管理者IDを入力">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">パスワード</label>
+                    <input type="password" id="newAdminPassword" class="input-field" placeholder="パスワードを入力">
+                </div>
+                <button class="btn btn-success" onclick="addAdmin()">管理者追加</button>
+            </div>
+            
+            <!-- パスワード変更 -->
+            <div style="margin-bottom: 20px;">
+                <h3>パスワード変更</h3>
+                <div class="input-group">
+                    <label class="input-label">現在のパスワード</label>
+                    <input type="password" id="currentPassword" class="input-field">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">新しいパスワード</label>
+                    <input type="password" id="newPassword" class="input-field">
+                </div>
+                <button class="btn" onclick="changePassword()">パスワード変更</button>
+            </div>
+            
+            <button class="btn btn-danger" onclick="cancelAdminManagement()">戻る</button>
+            <div class="error-message" id="adminError" style="display: none;"></div>
+            <div class="success-message" id="adminSuccess" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+        let currentUser = null;
+        let autoRefreshInterval = null;
+
+        // 管理者データの初期化
+        function initializeAdmins() {
+            let admins = JSON.parse(localStorage.getItem('casinoAdmins') || '{}');
+            
+            // デフォルト管理者が存在しない場合は作成
+            if (Object.keys(admins).length === 0) {
+                admins['admin'] = 'admin123';
+                localStorage.setItem('casinoAdmins', JSON.stringify(admins));
+            }
+            
+            return admins;
+        }
+
+        // ログイン処理
+        function login() {
+            const userId = document.getElementById('loginUserId').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!userId || !password) {
+                showError('loginError', 'IDとパスワードを入力してください');
+                return;
+            }
+            
+            const admins = initializeAdmins();
+            
+            if (admins[userId] && admins[userId] === password) {
+                isLoggedIn = true;
+                currentUser = userId;
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('adminContainer').style.display = 'block';
+                updateDisplay();
+                startAutoRefresh();
+            } else {
+                showError('loginError', 'IDまたはパスワードが違います');
+            }
+        }
+
+        // ログアウト処理
+        function logout() {
+            isLoggedIn = false;
+            currentUser = null;
+            document.getElementById('adminContainer').style.display = 'none';
+            document.getElementById('loginContainer').style.display = 'flex';
+            document.getElementById('loginUserId').value = '';
+            document.getElementById('loginPassword').value = '';
+            stopAutoRefresh();
+        }
+
+        // 管理者管理画面表示
+        function showAdminManagement() {
+            document.getElementById('adminContainer').style.display = 'none';
+            document.getElementById('adminManagementContainer').style.display = 'flex';
+            updateAdminList();
+        }
+
+        // 管理者管理画面を閉じる
+        function cancelAdminManagement() {
+            document.getElementById('adminManagementContainer').style.display = 'none';
+            document.getElementById('adminContainer').style.display = 'block';
+            clearAdminFields();
+        }
+
+        // 管理者一覧更新
+        function updateAdminList() {
+            const admins = initializeAdmins();
+            const adminListDiv = document.getElementById('adminList');
+            
+            let html = '<div style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">';
+            
+            Object.keys(admins).forEach(adminId => {
+                html += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; background: ${adminId === currentUser ? '#e3f2fd' : '#f9f9f9'};">
+                        <span style="font-weight: bold;">${adminId} ${adminId === currentUser ? '(現在のユーザー)' : ''}</span>
+                        ${adminId !== 'admin' ? `<button onclick="deleteAdmin('${adminId}')" style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">削除</button>` : '<span style="color: #666; font-size: 12px;">メイン管理者</span>'}
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            adminListDiv.innerHTML = html;
+        }
+
+        // 管理者追加
+        function addAdmin() {
+            const newId = document.getElementById('newAdminId').value.trim();
+            const newPassword = document.getElementById('newAdminPassword').value;
+            
+            if (!newId || !newPassword) {
+                showError('adminError', 'IDとパスワードを入力してください');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showError('adminError', 'パスワードは6文字以上で設定してください');
+                return;
+            }
+            
+            const admins = initializeAdmins();
+            
+            if (admins[newId]) {
+                showError('adminError', 'そのIDは既に存在します');
+                return;
+            }
+            
+            admins[newId] = newPassword;
+            localStorage.setItem('casinoAdmins', JSON.stringify(admins));
+            
+            document.getElementById('newAdminId').value = '';
+            document.getElementById('newAdminPassword').value = '';
+            
+            showSuccess('adminSuccess', `管理者「${newId}」を追加しました`);
+            updateAdminList();
+        }
+
+        // 管理者削除
+        function deleteAdmin(adminId) {
+            if (adminId === 'admin') {
+                showError('adminError', 'メイン管理者は削除できません');
+                return;
+            }
+            
+            if (adminId === currentUser) {
+                showError('adminError', '現在ログイン中の管理者は削除できません');
+                return;
+            }
+            
+            if (confirm(`管理者「${adminId}」を削除しますか？`)) {
+                const admins = initializeAdmins();
+                delete admins[adminId];
+                localStorage.setItem('casinoAdmins', JSON.stringify(admins));
+                
+                showSuccess('adminSuccess', `管理者「${adminId}」を削除しました`);
+                updateAdminList();
+            }
+        }
+
+        // パスワード変更処理
+        function changePassword() {
+            const current = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+
+            if (!current || !newPass) {
+                showError('adminError', '現在のパスワードと新しいパスワードを入力してください');
+                return;
+            }
+
+            const admins = initializeAdmins();
+            
+            if (admins[currentUser] !== current) {
+                showError('adminError', '現在のパスワードが違います');
+                return;
+            }
+
+            if (newPass.length < 6) {
+                showError('adminError', 'パスワードは6文字以上で設定してください');
+                return;
+            }
+
+            admins[currentUser] = newPass;
+            localStorage.setItem('casinoAdmins', JSON.stringify(admins));
+            
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            
+            showSuccess('adminSuccess', 'パスワードを変更しました');
+        }
+
+        // データ更新処理
+        function updateDisplay() {
+            if (!isLoggedIn) return;
+
+            const viewMode = document.getElementById('viewMode').value;
+            
+            // 期間指定の表示切り替え
+            const dateRangeContainer = document.getElementById('dateRangeContainer');
+            if (viewMode === 'dateRange') {
+                dateRangeContainer.style.display = 'flex';
+                // 今日の日付をデフォルトに設定
+                if (!document.getElementById('startDate').value) {
+                    const today = new Date().toISOString().split('T')[0];
+                    document.getElementById('startDate').value = today;
+                    document.getElementById('endDate').value = today;
+                }
+            } else {
+                dateRangeContainer.style.display = 'none';
+            }
+
+            const orders = getOrders();
+            const sortOrder = document.getElementById('sortOrder').value;
+
+            updateStats(orders, viewMode);
+            displayOrders(orders, viewMode, sortOrder);
+        }
+
+        // 統計更新
+        function updateStats(orders, viewMode) {
+            let filteredOrders = [...orders];
+            
+            // 期間フィルタリング
+            if (viewMode === 'today') {
+                const today = new Date().toDateString();
+                filteredOrders = filteredOrders.filter(order => 
+                    new Date(order.timestamp).toDateString() === today
+                );
+            } else if (viewMode === 'dateRange') {
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                
+                if (startDate && endDate) {
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    end.setHours(23, 59, 59, 999); // 終日まで含める
+                    
+                    filteredOrders = filteredOrders.filter(order => {
+                        const orderDate = new Date(order.timestamp);
+                        return orderDate >= start && orderDate <= end;
+                    });
+                }
+            }
+
+            const totalOrders = orders.length;
+            const totalAmount = orders.reduce((sum, order) => sum + order.totalAmount, 0);
+            const uniqueCustomers = new Set(orders.map(order => order.customerName)).size;
+            const periodAmount = filteredOrders.reduce((sum, order) => sum + order.totalAmount, 0);
+
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalAmount').textContent = `¥${totalAmount.toLocaleString()}`;
+            document.getElementById('totalCustomers').textContent = uniqueCustomers;
+            
+            // 期間売上の表示
+            let periodLabel = '期間売上';
+            if (viewMode === 'today') {
+                periodLabel = '本日売上';
+            } else if (viewMode === 'dateRange') {
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                if (startDate && endDate) {
+                    periodLabel = startDate === endDate ? `${startDate}の売上` : `${startDate}～${endDate}の売上`;
+                }
+            }
+            
+            document.getElementById('periodAmount').textContent = `¥${periodAmount.toLocaleString()}`;
+            document.querySelector('#periodAmount').nextElementSibling.textContent = periodLabel;
+        }
+
+        // 注文表示
+        function displayOrders(orders, viewMode, sortOrder) {
+            let filteredOrders = [...orders];
+
+            // フィルタリング
+            if (viewMode === 'today') {
+                const today = new Date().toDateString();
+                filteredOrders = filteredOrders.filter(order => 
+                    new Date(order.timestamp).toDateString() === today
+                );
+            } else if (viewMode === 'dateRange') {
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                
+                if (startDate && endDate) {
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    end.setHours(23, 59, 59, 999);
+                    
+                    filteredOrders = filteredOrders.filter(order => {
+                        const orderDate = new Date(order.timestamp);
+                        return orderDate >= start && orderDate <= end;
+                    });
+                }
+            }
+
+            // ソート
+            filteredOrders.sort((a, b) => {
+                switch (sortOrder) {
+                    case 'newest': return new Date(b.timestamp) - new Date(a.timestamp);
+                    case 'oldest': return new Date(a.timestamp) - new Date(b.timestamp);
+                    case 'name': return a.customerName.localeCompare(b.customerName);
+                    case 'amount': return b.totalAmount - a.totalAmount;
+                    default: return 0;
+                }
+            });
+
+            const content = document.getElementById('ordersContent');
+
+            if (filteredOrders.length === 0) {
+                content.innerHTML = '<div class="no-data">データがありません</div>';
+                return;
+            }
+
+            if (viewMode === 'grouped') {
+                displayGroupedOrders(filteredOrders, content);
+            } else {
+                displayOrderTable(filteredOrders, content);
+            }
+        }
+
+        // 顧客別グループ表示
+        function displayGroupedOrders(orders, container) {
+            const grouped = orders.reduce((groups, order) => {
+                if (!groups[order.customerName]) {
+                    groups[order.customerName] = [];
+                }
+                groups[order.customerName].push(order);
+                return groups;
+            }, {});
+
+            let html = '<div class="grouped-orders">';
+
+            Object.keys(grouped).forEach(customerName => {
+                const customerOrders = grouped[customerName];
+                const totalAmount = customerOrders.reduce((sum, order) => sum + order.totalAmount, 0);
+                const totalQuantity = customerOrders.reduce((sum, order) => sum + order.quantity, 0);
+
+                html += `
+                    <div class="customer-group">
+                        <div class="customer-header">
+                            <span>${customerName} (${customerOrders.length}回注文)</span>
+                            <span>合計: ¥${totalAmount.toLocaleString()}</span>
+                        </div>
+                        <div class="orders-table">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>日時</th>
+                                        <th>チップ</th>
+                                        <th>枚数</th>
+                                        <th>金額</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${customerOrders.map(order => `
+                                        <tr>
+                                            <td>${formatDate(order.timestamp)}</td>
+                                            <td><span class="chip-badge chip-${order.chipValue}">${order.chipValue}</span></td>
+                                            <td>${order.quantity}枚</td>
+                                            <td>¥${order.totalAmount.toLocaleString()}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // テーブル表示
+        function displayOrderTable(orders, container) {
+            const html = `
+                <div class="orders-table">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>注文ID</th>
+                                <th>日時</th>
+                                <th>顧客名</th>
+                                <th>チップ</th>
+                                <th>枚数</th>
+                                <th>金額</th>
+                                <th>端末情報</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${orders.map(order => `
+                                <tr>
+                                    <td>#${order.id}</td>
+                                    <td>${formatDate(order.timestamp)}</td>
+                                    <td>${order.customerName}</td>
+                                    <td><span class="chip-badge chip-${order.chipValue}">${order.chipValue}</span></td>
+                                    <td>${order.quantity}枚</td>
+                                    <td>¥${order.totalAmount.toLocaleString()}</td>
+                                    <td>${getDeviceType(order.deviceInfo)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 注文データ取得
+        function getOrders() {
+            return JSON.parse(localStorage.getItem('casinoOrders') || '[]');
+        }
+
+        // 日時フォーマット
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return `${date.getFullYear()}/${(date.getMonth() + 1).toString().padStart(2, '0')}/${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        // デバイス判定
+        function getDeviceType(userAgent) {
+            if (/Mobile|Android|iPhone|iPad/.test(userAgent)) {
+                return 'モバイル';
+            }
+            return 'PC';
+        }
+
+        // CSV出力
+        function exportCSV() {
+            const orders = getOrders();
+            if (orders.length === 0) {
+                alert('エクスポートするデータがありません');
+                return;
+            }
+
+            const headers = ['注文ID', '日時', '顧客名', 'チップ種類', '枚数', '金額', '端末情報'];
+            const csvContent = [
+                headers.join(','),
+                ...orders.map(order => [
+                    order.id,
+                    formatDate(order.timestamp),
+                    `"${order.customerName}"`,
+                    order.chipValue,
+                    order.quantity,
+                    order.totalAmount,
+                    `"${getDeviceType(order.deviceInfo)}"`
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `casino_orders_${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}${new Date().getDate().toString().padStart(2, '0')}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 自動更新
+        function toggleAutoRefresh() {
+            const btn = document.getElementById('autoRefreshBtn');
+            
+            if (autoRefreshInterval) {
+                stopAutoRefresh();
+            } else {
+                startAutoRefresh();
+            }
+        }
+
+        function startAutoRefresh() {
+            const btn = document.getElementById('autoRefreshBtn');
+            btn.textContent = '停止';
+            btn.style.background = 'linear-gradient(45deg, #e74c3c, #c0392b)';
+            
+            autoRefreshInterval = setInterval(() => {
+                updateDisplay();
+            }, 5000); // 5秒ごとに更新
+        }
+
+        function stopAutoRefresh() {
+            const btn = document.getElementById('autoRefreshBtn');
+            btn.textContent = '開始';
+            btn.style.background = 'linear-gradient(45deg, #27ae60, #229954)';
+            
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+
+        // エラーメッセージ表示
+        function showError(elementId, message) {
+            const errorDiv = document.getElementById(elementId);
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // 成功メッセージ表示
+        function showSuccess(elementId, message) {
+            const successDiv = document.getElementById(elementId);
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // パスワードフィールドクリア
+        function clearAdminFields() {
+            document.getElementById('newAdminId').value = '';
+            document.getElementById('newAdminPassword').value = '';
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('adminError').style.display = 'none';
+            document.getElementById('adminSuccess').style.display = 'none';
+        }
+
+        // Enterキーでログイン
+        document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+
+        document.getElementById('loginUserId').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+
+        // 表示モード変更時の処理
+        document.getElementById('viewMode').addEventListener('change', function() {
+            updateDisplay();
+        });
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 管理者データの初期化
+            initializeAdmins();
+        });
+    </script>
+</body>
+</html>
